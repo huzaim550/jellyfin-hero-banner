@@ -12,9 +12,9 @@
         "version": "1.0.18.0",
         "changelog": "Use the parent series backdrop when an episode has no backdrop.",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://github.com/n1kky17/jellyfin-hero-banner/releases/download/v1.0.18.0/herobanner_1.0.18.0.zip",
-        "checksum": "9de1b8672788e97ead385b5ca41bf8b1",
-        "timestamp": "2026-11-16T06:30:54Z"
+        "sourceUrl": "https://github.com/huzaim550/jellyfin-hero-banner/releases/download/v1.0.18.0/herobanner_1.0.18.0.zip",
+        "checksum": "06a8c62afe894fe6ffedd85e4e767dd7",
+        "timestamp": "2026-12-20T13:51:57Z"
       },
       {
         "version": "1.0.17.0",
