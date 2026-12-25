@@ -53,7 +53,9 @@
         loading: false,
         loaded: false,
         // Which of the two stacked image layers is currently on top.
-        layer: 0
+        layer: 0,
+        // Invalidates in-flight data loads when a newer refresh starts.
+        loadToken: 0
     };
 
     function normalizeConfig() {
@@ -736,13 +738,26 @@ function imageUrl(item) {
         }
 
         state.loading = true;
+        var loadToken = ++state.loadToken;
 
         // The settings request is authenticated, so it has to wait for ApiClient
         // just like the item lookup below.
         waitForApiClient(function () {
+            if (loadToken !== state.loadToken) {
+                return;
+            }
+
             fetchConfig().then(function () {
-                getItems()
+                if (loadToken !== state.loadToken) {
+                    return;
+                }
+
+                return getItems()
                     .then(function (items) {
+                        if (loadToken !== state.loadToken) {
+                            return;
+                        }
+
                         state.slides = items;
                         state.index = 0;
                         state.loaded = true;
@@ -760,11 +775,26 @@ function imageUrl(item) {
                         }
                     })
                     .catch(function (err) {
+                        if (loadToken !== state.loadToken) {
+                            return;
+                        }
+
                         state.loading = false;
                         log("Failed to load items for the banner", err);
                     });
+            }).catch(function (err) {
+                if (loadToken !== state.loadToken) {
+                    return;
+                }
+
+                state.loading = false;
+                log("Failed to load banner configuration", err);
             });
         }, function () {
+            if (loadToken !== state.loadToken) {
+                return;
+            }
+
             state.loading = false;
         });
     }
@@ -822,6 +852,9 @@ function imageUrl(item) {
     window.addEventListener("heroBanner-config-updated", function () {
         state.loaded = false;
         state.loading = false;
+        // Invalidate any in-flight load so stale results cannot overwrite
+        // the next refresh after a configuration change.
+        state.loadToken += 1;
         if (findHomeTab()) {
             loadBannerData();
         }
