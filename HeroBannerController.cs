@@ -111,8 +111,8 @@ namespace Jellyfin.Plugin.HeroBanner
             return Ok(new
             {
                 contentSource = PluginConfiguration.NormalizeContentSource(config.ContentSource),
-                rotationSeconds = config.RotationSeconds,
-                itemsPerLibrary = config.ItemsPerLibrary,
+                rotationSeconds = PluginConfiguration.NormalizeRotationSeconds(config.RotationSeconds),
+                itemsPerLibrary = PluginConfiguration.NormalizeItemsPerLibrary(config.ItemsPerLibrary),
                 includedLibraryNames = config.IncludedLibraryNames,
                 excludedLibraryNames = config.ExcludedLibraryNames,
                 showOverview = config.ShowOverview

@@ -107,5 +107,35 @@ namespace Jellyfin.Plugin.HeroBanner.Configuration
 
             return SourceLatest;
         }
+
+        /// <summary>
+        /// Clamps the rotation interval to the supported range (3-60 seconds).
+        /// </summary>
+        /// <param name="value">Configured rotation interval in seconds.</param>
+        /// <returns>A value between 3 and 60, defaulting to 8 when invalid.</returns>
+        public static int NormalizeRotationSeconds(int value)
+        {
+            if (value <= 0)
+            {
+                return 8;
+            }
+
+            return Math.Min(60, Math.Max(3, value));
+        }
+
+        /// <summary>
+        /// Clamps the number of titles to the supported range (1-20).
+        /// </summary>
+        /// <param name="value">Configured item count.</param>
+        /// <returns>A value between 1 and 20, defaulting to 1 when invalid.</returns>
+        public static int NormalizeItemsPerLibrary(int value)
+        {
+            if (value <= 0)
+            {
+                return 1;
+            }
+
+            return Math.Min(20, Math.Max(1, value));
+        }
     }
 }

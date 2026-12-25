@@ -10,7 +10,7 @@ Adds a rotating hero banner to the top of the Jellyfin home screen, showing cont
 * Overview/plot summary
 * **Play** and **More Info** buttons
 * Four content sources — recently added, continue watching, next up, or a random pick
-* A resume bar and a **Resume** label on anything you are part-way through
+* A compact resume progress pill beside the slide indicators and a **Resume** label on anything you are part-way through
 * Smooth artwork cross-fades and slow zoom animation
 * Slide indicators showing the rotation progress, under the buttons
 * A fallback background when artwork isn't available
@@ -108,7 +108,7 @@ You can configure:
 | Source                | What it shows                                                                 |
 | --------------------- | ----------------------------------------------------------------------------- |
 | **Recently added**    | The newest item in each library. The default, and the same for everyone.       |
-| **Continue watching** | What *you* have started but not finished, with a resume bar on each slide.     |
+| **Continue watching** | What *you* have started but not finished, with a resume pill on each slide.    |
 | **Next up**           | The next unwatched episode of every series you are part-way through.           |
 | **Random pick**       | A random title from each library, reshuffled every time the home page loads.   |
 
@@ -126,8 +126,8 @@ Two things worth knowing about them:
   shows a single title and does not rotate.
 
 Anything you are part-way through — from either *Continue watching* or *Next up* —
-gets a thin progress bar along the bottom of the banner and a **Resume** button
-instead of **Play**.
+gets a compact resume progress pill beside the slide indicators and a **Resume**
+button instead of **Play**.
 
 Library names are matched case-insensitively and surrounding spaces are ignored.
 
@@ -233,6 +233,33 @@ If the plugin loads successfully but the banner doesn't appear:
 6. Update the function if your Jellyfin version uses a different structure.
 
 ---
+
+# ✅ Supported Jellyfin Versions
+
+Hero Banner is built against Jellyfin server packages and the Jellyfin web client DOM (which is not a stable plugin API). Use a plugin release that matches your Jellyfin server version.
+
+| Hero Banner version | Jellyfin target ABI | Notes |
+| ------------------- | ------------------- | ----- |
+| `1.0.19.0` (current source) | `12.4.0` | Built with `Jellyfin.Controller`/`Jellyfin.Model` `12.4.0` and `net10.0`. |
+| `1.0.18.0` | `12.4.0` | Jellyfin 12.4.x release. |
+| `1.0.16.0` - `1.0.17.0` | `12.1.0` | Jellyfin 12.1.x releases. |
+| `1.0.11.0` - `1.0.15.0` | `10.9.11.0` | Older Jellyfin 10.9.x releases. |
+
+**Notes:**
+- The `targetAbi` in `manifest.json` is the authoritative compatibility value for repository installs.
+- If you build from source, make sure the `Jellyfin.Controller`/`Jellyfin.Model` package versions in `Jellyfin.Plugin.HeroBanner.csproj` match your Jellyfin server version.
+- After Jellyfin web client updates, hard-refresh the browser (`Ctrl+Shift+R` / `Cmd+Shift+R`).
+
+# ⚠️ Known Limitations
+
+- **No official Jellyfin home-widget API:** The banner is mounted by locating Jellyfin web client DOM elements. Jellyfin UI/DOM changes can break placement until selectors are updated.
+- **`index.html` injection required:** The plugin patches Jellyfin's web client `index.html` on startup. If that file is read-only or replaced unexpectedly, manual injection/cleanup may be needed.
+- **Library filters apply only to library-based sources:** `Recently added` and `Random pick` use included/excluded library names. `Continue watching` and `Next up` are per-user watch-history sources, so library filters do not apply to them.
+- **Source count semantics differ:** `How many titles will slide` is per library for `Recently added`/`Random pick`, but a total limit for `Continue watching`/`Next up`.
+- **No background trailers yet:** The banner currently uses static artwork (backdrop/thumb/primary) only.
+- **No media-management actions yet:** Watchlist/Favorite/Mark Watched actions are not implemented; Play/More Info/Resume navigation is supported.
+- **Limited customization:** Rotation interval, item count, source, library filters, and overview visibility are configurable; layout/animation/overlay/height controls are not yet exposed.
+- **Compatibility is heuristic-based:** The script handles common Jellyfin web route/DOM patterns, but behavior is not guaranteed across all custom themes/skins or future web client versions.
 
 # 🔧 Manual Injection
 
