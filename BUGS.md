@@ -27,3 +27,32 @@ When a part-watched item was displayed, the banner rendered a long full-width pr
 
 - `node --check Web/heroBanner.js` passed.
 - `dotnet build -nologo` could not be run in the development environment (`dotnet` CLI unavailable).
+
+---
+
+## BUG-002: Stray resume bar/line flickering in and out across slides
+
+- **Reported:** 2026-12-26
+- **Branch:** `banner/feature`
+- **Affected versions:** `1.0.17.0` – `1.0.19.0`
+- **Fixed in:** `1.0.20.0`
+
+### Symptom
+
+A bar/line appeared unexpectedly on part-watched banner slides and disappeared on other slides, making the banner look broken. Because the banner rotates between watched and unwatched titles, the line would suddenly appear and vanish from one slide to the next.
+
+### Root cause
+
+The separate resume progress indicator (`.heroBannerPlugin-progress`) was still rendered for any item with `PlaybackPositionTicks > 0` and `RunTimeTicks > 0`. That left any resume indicator (full-width in older versions; a 40px pill in `1.0.19.0`) toggling visible/hidden as the rotation moved between resumed and non-resumed items. Any separate progress line is susceptible to this inconsistent flicker and duplicates the existing **Resume** button label.
+
+### Fix
+
+- Removed the `.heroBannerPlugin-progress` element from `buildBanner()` and removed the progress-bar handling from `renderProgress()`; `renderProgress()` now only switches the Play/Resume button label and aria-label (`Web/heroBanner.js`).
+- Removed all `.heroBannerPlugin-progress` CSS rules and its header documentation (`Web/heroBanner.css`).
+- The `.heroBannerPlugin-indicators` wrapper is now hidden when there are fewer than 2 slides, so no empty gap or stray line remains when rotation dots aren't needed (`Web/heroBanner.js`, `Web/heroBanner.css`).
+- Updated README wording, `manifest.json`, and `build.yaml` changelog for `1.0.20.0`.
+
+### Validation
+
+- `node --check Web/heroBanner.js` passed.
+- `dotnet build -nologo` could not be run in the development environment (`dotnet` CLI unavailable).
