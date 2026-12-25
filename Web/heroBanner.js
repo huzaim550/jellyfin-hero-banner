@@ -23,7 +23,7 @@
 
     // The fields the banner renders. PlaybackPositionTicks is not listed
     // because it arrives inside UserData, which the API always returns - it is
-    // what draws the resume bar.
+    // what draws the resume pill.
     var ITEM_FIELDS = "Overview,ProductionYear,OfficialRating,RunTimeTicks,Genres";
     // Logo is here for the title artwork. EnableImageTypes governs which tags
     // come back in ImageTags, so leaving it out means every item looks like it
@@ -396,11 +396,13 @@ function imageUrl(item) {
                         ICON_INFO + '<span>More info</span>' +
                     '</button>' +
                 '</div>' +
-                // The pills live inside the content column so they travel with
-                // the text block - see the note on .heroBannerPlugin-dots.
-                '<div class="heroBannerPlugin-dots"></div>' +
-            '</div>' +
-            '<div class="heroBannerPlugin-progress" aria-hidden="true" hidden><i></i></div>';
+                // The pills and the resume bar live inside the content column so
+                // they travel with the text block - see .heroBannerPlugin-dots.
+                '<div class="heroBannerPlugin-indicators">' +
+                    '<div class="heroBannerPlugin-progress" aria-hidden="true" hidden><i></i></div>' +
+                    '<div class="heroBannerPlugin-dots"></div>' +
+                '</div>' +
+            '</div>';
         return el;
     }
 
@@ -572,10 +574,10 @@ function imageUrl(item) {
         metaEl.style.display = "";
     }
 
-    // A part-watched item gets a progress bar along the bottom edge and a
-    // "Resume" label on the primary button, the way a streaming service marks
-    // something you are in the middle of. Everything else shows a plain Play
-    // and no bar at all.
+    // A part-watched item gets a compact progress pill next to the slide dots
+    // and a "Resume" label on the primary button, the way a streaming service
+    // marks something you are in the middle of. Everything else shows a plain
+    // Play and no resume pill at all.
     function renderProgress(item) {
         var bar = state.el.querySelector(".heroBannerPlugin-progress");
         var play = state.el.querySelector(".heroBannerPlugin-play");
@@ -584,14 +586,25 @@ function imageUrl(item) {
         var runtime = item.RunTimeTicks || 0;
         var resumed = position > 0 && runtime > 0;
 
-        if (resumed) {
-            var percent = Math.min(100, Math.max(0, (position / runtime) * 100));
-            bar.querySelector("i").style.width = percent.toFixed(2) + "%";
+        if (bar) {
+            var fill = bar.querySelector("i");
+            if (resumed && fill) {
+                var percent = Math.min(100, Math.max(0, (position / runtime) * 100));
+                fill.style.width = percent.toFixed(2) + "%";
+            } else if (fill) {
+                fill.style.width = "0%";
+            }
+
+            bar.hidden = !resumed;
         }
 
-        bar.hidden = !resumed;
-        play.querySelector("span").textContent = resumed ? "Resume" : "Play";
-        play.setAttribute("aria-label", (resumed ? "Resume " : "Play ") + (item.Name || ""));
+        if (play) {
+            var label = play.querySelector("span");
+            if (label) {
+                label.textContent = resumed ? "Resume" : "Play";
+            }
+            play.setAttribute("aria-label", (resumed ? "Resume " : "Play ") + (item.Name || ""));
+        }
     }
 
     // The active pill fills over the rotation interval, so the banner shows how
