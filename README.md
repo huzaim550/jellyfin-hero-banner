@@ -10,7 +10,7 @@ Adds a rotating hero banner to the top of the Jellyfin home screen, showing cont
 * Overview/plot summary
 * **Play** and **More Info** buttons
 * Four content sources — recently added, continue watching, next up, or a random pick
-* A compact resume progress pill beside the slide indicators and a **Resume** label on anything you are part-way through
+* A **Resume** label on anything you are part-way through
 * Smooth artwork cross-fades and slow zoom animation
 * Slide indicators showing the rotation progress, under the buttons
 * A fallback background when artwork isn't available
@@ -108,7 +108,7 @@ You can configure:
 | Source                | What it shows                                                                 |
 | --------------------- | ----------------------------------------------------------------------------- |
 | **Recently added**    | The newest item in each library. The default, and the same for everyone.       |
-| **Continue watching** | What *you* have started but not finished, with a resume pill on each slide.    |
+| **Continue watching** | What *you* have started but not finished, with a **Resume** button on each slide. |
 | **Next up**           | The next unwatched episode of every series you are part-way through.           |
 | **Random pick**       | A random title from each library, reshuffled every time the home page loads.   |
 
@@ -126,8 +126,7 @@ Two things worth knowing about them:
   shows a single title and does not rotate.
 
 Anything you are part-way through — from either *Continue watching* or *Next up* —
-gets a compact resume progress pill beside the slide indicators and a **Resume**
-button instead of **Play**.
+gets a **Resume** button instead of **Play**.
 
 Library names are matched case-insensitively and surrounding spaces are ignored.
 

@@ -23,7 +23,7 @@
 
     // The fields the banner renders. PlaybackPositionTicks is not listed
     // because it arrives inside UserData, which the API always returns - it is
-    // what draws the resume pill.
+    // what switches the primary button between Play and Resume.
     var ITEM_FIELDS = "Overview,ProductionYear,OfficialRating,RunTimeTicks,Genres";
     // Logo is here for the title artwork. EnableImageTypes governs which tags
     // come back in ImageTags, so leaving it out means every item looks like it
@@ -396,10 +396,9 @@ function imageUrl(item) {
                         ICON_INFO + '<span>More info</span>' +
                     '</button>' +
                 '</div>' +
-                // The pills and the resume bar live inside the content column so
-                // they travel with the text block - see .heroBannerPlugin-dots.
+                // The slide pills live inside the content column so they travel
+                // with the text block - see .heroBannerPlugin-dots.
                 '<div class="heroBannerPlugin-indicators">' +
-                    '<div class="heroBannerPlugin-progress" aria-hidden="true" hidden><i></i></div>' +
                     '<div class="heroBannerPlugin-dots"></div>' +
                 '</div>' +
             '</div>';
@@ -574,29 +573,17 @@ function imageUrl(item) {
         metaEl.style.display = "";
     }
 
-    // A part-watched item gets a compact progress pill next to the slide dots
-    // and a "Resume" label on the primary button, the way a streaming service
-    // marks something you are in the middle of. Everything else shows a plain
-    // Play and no resume pill at all.
+    // A part-watched item gets a "Resume" label on the primary button, the way
+    // a streaming service marks something you are in the middle of. Everything
+    // else shows a plain Play. There is deliberately no separate progress line
+    // in the banner, so the UI stays clean and never flickers a bar in/out as
+    // the slide changes between watched and unwatched titles.
     function renderProgress(item) {
-        var bar = state.el.querySelector(".heroBannerPlugin-progress");
         var play = state.el.querySelector(".heroBannerPlugin-play");
         var userData = item.UserData || {};
         var position = userData.PlaybackPositionTicks || 0;
         var runtime = item.RunTimeTicks || 0;
         var resumed = position > 0 && runtime > 0;
-
-        if (bar) {
-            var fill = bar.querySelector("i");
-            if (resumed && fill) {
-                var percent = Math.min(100, Math.max(0, (position / runtime) * 100));
-                fill.style.width = percent.toFixed(2) + "%";
-            } else if (fill) {
-                fill.style.width = "0%";
-            }
-
-            bar.hidden = !resumed;
-        }
 
         if (play) {
             var label = play.querySelector("span");
@@ -610,8 +597,13 @@ function imageUrl(item) {
     // The active pill fills over the rotation interval, so the banner shows how
     // long is left on the current title.
     function renderDots() {
+        var indicators = state.el.querySelector(".heroBannerPlugin-indicators");
         var dotsEl = state.el.querySelector(".heroBannerPlugin-dots");
         dotsEl.innerHTML = "";
+
+        if (indicators) {
+            indicators.hidden = state.slides.length < 2;
+        }
 
         if (state.slides.length < 2) {
             return;
