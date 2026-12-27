@@ -1,4 +1,4 @@
-# Hero Banner for Jellyfin (Stable)
+# Hero Banner for Jellyfin 12.x (Stable)
 <img width="1910" height="860" alt="croped" src="https://github.com/user-attachments/assets/0055af36-8eec-48e9-9c28-9c12a065ffb3" />
 
 Adds a rotating hero banner to the top of the Jellyfin home screen, showing content from your libraries with:
